@@ -1,0 +1,5 @@
+zone "." {
+    type master;
+    allow-transfer { any; };
+    file "/etc/bind/zones/root";
+};

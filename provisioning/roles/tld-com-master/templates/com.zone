@@ -1,0 +1,18 @@
+$TTL 300
+$ORIGIN com.
+@ SOA ns1.com. admin.com. 2026120600 900 900 1800 60
+
+@           NS      ns1.com.
+@           NS      ns2.com.
+ns1.com.    A       10.10.0.4
+ns2.com.    A       10.10.0.5
+
+; ---------------------------------------------------------------------
+; Student TODO ("Configure the TLD servers"): register example.com's
+; nameserver below. You only edit this file on tld-com-a (the master) -
+; tld-com-b is a slave and will pick up your change automatically via
+; zone transfer once you bump the serial number above and restart bind9
+; here.
+;
+; example.com.            NS   ns1.example.com.
+; ns1.example.com.        A    10.10.0.7

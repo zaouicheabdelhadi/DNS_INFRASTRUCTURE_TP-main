@@ -1,0 +1,100 @@
+---
+# Basic configuration of all defined devices
+
+- name: Configuring all DNS hosts (common packages, diagnostic user)
+  hosts:
+    - root-a
+    - root-b
+    - tld-com-a
+    - tld-com-b
+    - tld-edu
+    - ns-example
+    - ns-custom
+    - resolver-1
+    - resolver-2
+    - client
+  become: yes
+  roles:
+    - common
+    - role: user-access
+      user_access_username: seed
+      user_access_password: dees
+      user_access_sudo: True
+    - chrony
+
+- name: Configure the two root nameservers
+  hosts:
+    - root-a
+    - root-b
+  become: true
+  roles:
+    - root
+
+- name: Configure the master com TLD nameserver (also hosts in-addr.arpa.)
+  hosts: tld-com-a
+  become: true
+  roles:
+    - tld-com-master
+
+- name: Configure the slave com TLD nameserver
+  hosts: tld-com-b
+  become: true
+  roles:
+    - tld-com-slave
+
+- name: Configure the edu TLD nameserver
+  hosts: tld-edu
+  become: true
+  roles:
+    - tld-edu
+
+- name: Configure the example.com nameserver (also hosts the reverse zone)
+  hosts: ns-example
+  become: true
+  roles:
+    - ns-example
+
+- name: Configure the empty nameserver for the student's own domain
+  hosts: ns-custom
+  become: true
+  roles:
+    - ns-custom
+
+- name: Configure the two recursive local DNS resolvers
+  hosts:
+    - resolver-1
+    - resolver-2
+  become: true
+  roles:
+    - resolver
+
+- name: Configure the client (deliberately left without a working resolver)
+  hosts: client
+  become: true
+  roles:
+    - client
+
+- name: setup hosts logging roles
+  hosts:
+    - routers
+    - root-a
+    - root-b
+    - tld-com-a
+    - tld-com-b
+    - tld-edu
+    - ns-example
+    - ns-custom
+    - resolver-1
+    - resolver-2
+    - client
+  become: yes
+  vars:
+    sandbox_name: dns-infrastructure-lab-local
+    central_syslog_ip: 78.128.251.179
+  roles:
+    - role: sandbox-logging
+      slf_destination_port: '{% if hostvars["man"] is defined -%} 514 {%- else -%} 515 {%- endif %}'
+      slf_destination: '{% if hostvars["man"] is defined -%} {{ hostvars["man"].ansible_host }} {%- else -%} {{ central_syslog_ip }} {%- endif %}'
+      slf_sandbox_id: "{{ global_sandbox_id | default(student_id) | default(0) }}"
+      slf_sandbox_name: '{{ global_sandbox_name | default(sandbox_name) }}'
+      slf_pool_id: '{{ global_pool_id | default(None) }}'

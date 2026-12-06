@@ -1,0 +1,14 @@
+---
+# Packages every host in this lab needs, whether it runs a nameserver or not.
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install net-tools and dig/host/nslookup (bind9-dnsutils)
+  apt:
+    name:
+      - net-tools
+      - bind9-dnsutils
+      - unzip

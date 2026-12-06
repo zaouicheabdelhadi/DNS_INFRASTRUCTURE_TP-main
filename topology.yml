@@ -1,0 +1,139 @@
+name: dns-infrastructure-lab
+
+# Every host is the SAME generic "debian-12-x86_64" image (same image already
+# used by the router in the previous TCP/IP lab), on purpose: this lab is
+# entirely about BIND9 zone-file configuration, not about any SEED-specific
+# attack tooling, so there is no reason to depend on an image literally
+# called "seed" existing in your catalog. If your catalog uses a different
+# name for a plain Debian/Ubuntu image, update every `base_box.image` below.
+hosts:
+  - name: root-a
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: root-b
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: tld-com-a
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: tld-com-b
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: tld-edu
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: ns-example
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: ns-custom
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: resolver-1
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: resolver-2
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+  - name: client
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+routers:
+  - name: router
+    base_box:
+      image: debian-12-x86_64
+      mgmt_user: debian
+    flavor: m1.medium
+
+wan:
+  name: internet-connection
+  cidr: 100.100.100.0/24
+
+networks:
+  # A single flat LAN for every nameserver, resolver and the client. The
+  # original SEED Labs version spreads these across many separate
+  # Autonomous Systems connected by BGP routers (the SEED Internet
+  # Emulator's whole point), but that realism is orthogonal to what this
+  # lab actually teaches (DNS zone files, delegation, recursion). A single
+  # routed LAN keeps every IP reachable from every host, which is all BIND
+  # configuration and `dig` need.
+  - name: dns-lan
+    cidr: 10.10.0.0/24
+    accessible_by_user: True
+
+net_mappings:
+  - host: root-a
+    network: dns-lan
+    ip: 10.10.0.2
+
+  - host: root-b
+    network: dns-lan
+    ip: 10.10.0.3
+
+  - host: tld-com-a
+    network: dns-lan
+    ip: 10.10.0.4
+
+  - host: tld-com-b
+    network: dns-lan
+    ip: 10.10.0.5
+
+  - host: tld-edu
+    network: dns-lan
+    ip: 10.10.0.6
+
+  - host: ns-example
+    network: dns-lan
+    ip: 10.10.0.7
+
+  - host: ns-custom
+    network: dns-lan
+    ip: 10.10.0.8
+
+  - host: resolver-1
+    network: dns-lan
+    ip: 10.10.0.9
+
+  - host: resolver-2
+    network: dns-lan
+    ip: 10.10.0.10
+
+  - host: client
+    network: dns-lan
+    ip: 10.10.0.11
+
+router_mappings:
+  - router: router
+    network: dns-lan
+    ip: 10.10.0.1
+
+groups: []

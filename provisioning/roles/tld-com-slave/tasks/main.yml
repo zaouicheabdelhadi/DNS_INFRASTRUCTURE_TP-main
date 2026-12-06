@@ -1,0 +1,35 @@
+---
+# This nameserver is entirely automatic: the student never touches it
+# directly. It exists so that "register example.com with the TLD" has a
+# real master/slave pair to demonstrate zone transfer (notify + AXFR),
+# matching the original SEED Labs setup exactly.
+- name: Install bind9
+  apt:
+    name:
+      - bind9
+      - bind9utils
+    update_cache: yes
+
+- name: Deploy named.conf.options (non-recursive, authoritative only)
+  template:
+    src: named.conf.options
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+- name: Deploy named.conf.local (declares com. as a slave of tld-com-a)
+  template:
+    src: named.conf.local
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+- name: Ensure bind9 is enabled and running
+  systemd:
+    name: bind9
+    enabled: yes
+    state: started

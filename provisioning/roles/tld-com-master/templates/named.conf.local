@@ -1,0 +1,14 @@
+zone "com." {
+    type master;
+    notify yes;
+    allow-transfer { any; };
+    file "/etc/bind/zones/com";
+};
+
+zone "in-addr.arpa." {
+    type master;
+    notify yes;
+    allow-transfer { any; };
+    allow-update { any; };
+    file "/etc/bind/zones/in-addr.arpa";
+};

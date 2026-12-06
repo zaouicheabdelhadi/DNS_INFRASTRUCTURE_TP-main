@@ -1,0 +1,13 @@
+This is only an example to copy from - it is NOT installed as your real
+zone file. Create /etc/bind/zones/<your-label>.edu. yourself with this
+shape, replacing <your-label> with the content of your_domain_label.txt
+and <flag2-ip> with the content of flag2_required_ip.txt:
+
+$TTL 300
+$ORIGIN {{ custom_domain_label }}.edu.
+@ SOA ns1.{{ custom_domain_label }}.edu. admin.{{ custom_domain_label }}.edu. 2026120600 900 900 1800 60
+
+@                                       NS      ns1.{{ custom_domain_label }}.edu.
+ns1.{{ custom_domain_label }}.edu.      A       10.10.0.8
+
+flag2                                   A       <flag2-ip>

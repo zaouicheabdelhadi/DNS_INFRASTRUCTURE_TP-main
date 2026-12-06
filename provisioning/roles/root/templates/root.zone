@@ -1,0 +1,26 @@
+$TTL 300
+$ORIGIN .
+@ SOA ns1. admin.root. 2026120600 900 900 1800 60
+
+@       NS      ns1.
+@       NS      ns2.
+ns1.    A       10.10.0.2
+ns2.    A       10.10.0.3
+
+; ---------------------------------------------------------------------
+; Student TODO ("Configure the Root servers"): register the two TLDs
+; this lab uses, and delegate in-addr.arpa. to the host that will handle
+; reverse lookups. Uncomment and fill in the blanks below, then run the
+; exact same change on BOTH root-a and root-b (keep their zone files
+; identical - that is how real root-server operators stay in sync too).
+;
+; com.            NS   ns1.com.
+; com.            NS   ns2.com.
+; ns1.com.        A    10.10.0.4
+; ns2.com.        A    10.10.0.5
+;
+; edu.            NS   ns1.edu.
+; ns1.edu.        A    10.10.0.6
+;
+; in-addr.arpa.   NS   ns1.com.
+; (ns1.com. is already defined above, no new A record needed)

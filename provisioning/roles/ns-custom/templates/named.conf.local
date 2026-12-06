@@ -1,0 +1,16 @@
+// This nameserver is deliberately empty - no zone is declared yet.
+//
+// Student TODO ("Configure your personalized domain"): add a zone block
+// here for YOUR domain (read /root/your_domain_label.txt on this host
+// first to find its label), e.g. if that file says "river42":
+//
+// zone "river42.edu" {
+//     type master;
+//     allow-update { any; };
+//     allow-transfer { any; };
+//     file "/etc/bind/zones/river42.edu.";
+// };
+//
+// Then create the zone file at the path you named above (see
+// /root/flag2_required_ip.txt for the record you must add to it), and
+// run "sudo systemctl restart bind9".

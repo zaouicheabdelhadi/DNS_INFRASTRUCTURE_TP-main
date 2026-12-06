@@ -1,0 +1,27 @@
+---
+# Debian 12 manages /etc/resolv.conf through systemd-resolved by default
+# (it is normally a symlink to /run/systemd/resolve/stub-resolv.conf,
+# pointing at the 127.0.0.53 stub). We disable that here so the student's
+# own edits to /etc/resolv.conf (Task "Configure the Client") take effect
+# directly and persist, exactly like the plain container the SEED Labs
+# PDF assumes - this is lab plumbing, not something students need to know
+# about or touch themselves.
+- name: Stop and disable systemd-resolved
+  systemd:
+    name: systemd-resolved
+    state: stopped
+    enabled: no
+  ignore_errors: true
+
+- name: Remove the systemd-resolved symlink for /etc/resolv.conf
+  file:
+    path: /etc/resolv.conf
+    state: absent
+
+- name: Deploy a plain, editable /etc/resolv.conf (deliberately unconfigured)
+  template:
+    src: resolv.conf
+    dest: /etc/resolv.conf
+    owner: root
+    group: root
+    mode: '0644'

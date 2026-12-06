@@ -1,0 +1,5 @@
+zone "com." {
+    type slave;
+    masters { 10.10.0.4; };
+    file "/var/cache/bind/com.slave";
+};

@@ -1,0 +1,71 @@
+---
+- name: Install bind9
+  apt:
+    name:
+      - bind9
+      - bind9utils
+    update_cache: yes
+
+- name: Create zones directory
+  file:
+    path: /etc/bind/zones
+    state: directory
+    owner: root
+    group: bind
+    mode: '0755'
+
+- name: Deploy named.conf.options (non-recursive, authoritative only)
+  template:
+    src: named.conf.options
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+- name: Deploy named.conf.local (declares example.com and the reverse zone)
+  template:
+    src: named.conf.local
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+- name: Deploy the example.com. zone skeleton
+  template:
+    src: example.com.zone
+    dest: "/etc/bind/zones/example.com."
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+- name: Deploy the reverse (9.10.10.in-addr.arpa.) zone skeleton
+  template:
+    src: reverse.zone
+    dest: "/etc/bind/zones/9.10.10.in-addr.arpa."
+    owner: root
+    group: bind
+    mode: '0644'
+  notify: Restart bind9
+
+# This is the ONLY place the per-sandbox flag value exists before the
+# student plants it in a zone file themselves. It is readable (no attack
+# needed to get it - there is no privilege boundary to cross in a config
+# lab), but it IS different per sandbox, which is what stops a public
+# copy of this repository from giving away a single fixed answer.
+- name: Drop the required target IP for the flag1 record (per-sandbox)
+  template:
+    src: flag1_required_ip.txt.j2
+    dest: /root/flag1_required_ip.txt
+    owner: root
+    group: root
+    mode: '0644'
+  no_log: true
+
+- name: Ensure bind9 is enabled and running
+  systemd:
+    name: bind9
+    enabled: yes
+    state: started

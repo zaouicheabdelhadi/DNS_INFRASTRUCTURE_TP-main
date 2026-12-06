@@ -1,0 +1,21 @@
+$TTL 300
+$ORIGIN example.com.
+@ SOA ns1.example.com. admin.example.com. 2026120600 900 900 1800 60
+
+@                   NS      ns1.example.com.
+ns1.example.com.    A       10.10.0.7
+
+; ---------------------------------------------------------------------
+; Student TODO ("Configure the Domain Nameserver", example.com part):
+;
+; 1. Add at least two ordinary A records of your choice, e.g.:
+;    www                 A       10.10.0.71
+;    abc                 A       10.10.0.72
+;
+; 2. Add the graded "flag1" record. Read /root/flag1_required_ip.txt on
+;    THIS host for the exact IP address you must use - it is different
+;    for every sandbox.
+;    flag1               A       <the IP from flag1_required_ip.txt>
+;
+; Remember to bump the serial number in the SOA line above every time you
+; change this file, and to run "sudo systemctl restart bind9" afterwards.

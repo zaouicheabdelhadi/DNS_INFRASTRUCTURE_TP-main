@@ -1,0 +1,19 @@
+$TTL 300
+$ORIGIN in-addr.arpa.
+@ SOA ns1.com. admin.com. 2026120600 900 900 1800 60
+
+@           NS      ns1.com.
+@           NS      ns2.com.
+ns1.com.    A       10.10.0.4
+ns2.com.    A       10.10.0.5
+
+; ---------------------------------------------------------------------
+; Student TODO ("Reverse DNS Lookup"): delegate the reverse zone for the
+; decoy subnet 10.10.9.0/24 (where the per-sandbox "flag" IP addresses
+; live) down to the same host that hosts example.com - it is simplest to
+; host the reverse zone on the same nameserver as the forward zone it
+; describes, exactly like the forward example.com delegation above.
+;
+; 9.10.10.in-addr.arpa.   NS   ns1.example.com.
+; (ns1.example.com. is already registered in the com. zone file - no
+; new A record is needed here, only the NS record above)

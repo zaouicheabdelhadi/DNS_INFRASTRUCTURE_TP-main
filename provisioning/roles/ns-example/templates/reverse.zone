@@ -1,0 +1,16 @@
+$TTL 300
+$ORIGIN 9.10.10.in-addr.arpa.
+@ SOA ns1.example.com. admin.example.com. 2026120600 900 900 1800 60
+
+@                   NS      ns1.example.com.
+
+; ---------------------------------------------------------------------
+; Student TODO ("Reverse DNS Lookup"): add a PTR record that maps the
+; flag1 IP address (10.10.9.<octet from /root/flag1_required_ip.txt> on
+; this same host) back to its hostname. Only the LAST octet goes on the
+; left-hand side here, since $ORIGIN above already supplies the rest:
+;
+; <octet>             PTR     flag1.example.com.
+;
+; Remember to bump the serial number in the SOA line above and restart
+; bind9 after editing this file.
