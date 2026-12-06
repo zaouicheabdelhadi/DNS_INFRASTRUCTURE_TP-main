@@ -81,6 +81,57 @@ original lab's plain container. This only touches `client` - none of the nameser
 resolvers run `systemd-resolved`'s stub (they are authoritative/resolving BIND9 servers,
 not clients), so this does not affect them.
 
+## 7. Consolidated from ten nameserver VMs to seven (OpenStack quota)
+
+The first version of this conversion kept the PDF's one-VM-per-role design exactly: ten
+nameserver hosts (`root-a`, `root-b`, `tld-com-a`, `tld-com-b`, `tld-edu`, `ns-example`,
+`ns-custom`, `resolver-1`, `resolver-2`, `client`) plus the router - 11 VMs. On a real
+deployment attempt, several instances (`root-a`, `root-b`, `tld-edu`, `ns-example`,
+`resolver-2`, `client`, `router`) came back in OpenStack's `ERROR` state while others
+(`tld-com-a`, `tld-com-b`, `ns-custom`, `resolver-1`) succeeded - the classic symptom of an
+OpenStack project quota (instances, vCPUs or RAM) being exhausted partway through a batch
+of `openstack_compute_instance_v2` creates, not a problem with the Terraform/OpenTofu plan
+or the Ansible content itself (the failure happens before Ansible ever runs).
+
+Two options exist to work around a tight quota: give one VM several IP addresses (so it
+can answer as several "nameservers"), or run several *unrelated* zones on one VM/one IP.
+**Only the second is safe on this platform.** The first was tried and rejected: this same
+platform enforces Neutron port security (anti-spoofing) on every VM - a VM's port only
+accepts traffic for the one IP address Neutron actually assigned it, so a second,
+OS-level-only IP added via `ip addr add` would have its packets silently dropped, exactly
+like the IP-spoofing problem documented for the earlier TCP/IP Attack Lab conversion in
+this series. Declaring a second `net_mappings` entry for the same host in `topology.yml`
+might work (a real second Neutron port, not a spoofed address), but this has not been
+verified to be supported by this platform's `topology.yml` schema, so it was not relied on.
+
+Consolidating multiple *unrelated* zones onto one BIND9 instance has no such risk: BIND
+decides which zone answers a query purely by matching the queried name against its most
+specific loaded zone, never by which local address the query arrived on. So `ns-edu-example`
+(10.10.0.6) safely declares all three of `edu.`, `example.com.` and
+`9.10.10.in-addr.arpa.` in one `named.conf.local`, and answers each exactly as if they
+were three separate machines.
+
+What could **not** be merged, and why:
+* `root-a`/`root-b` stay two separate VMs - collapsing them would defeat the specific
+  lesson of "Task 3" (two root servers kept manually in sync, with the serial-number
+  discipline that implies).
+* `tld-com-a`/`tld-com-b` stay two separate VMs - they are a master/slave pair for the
+  **same** zone name (`com.`), and BIND cannot declare one zone as both master and slave
+  in a single instance. The zone-transfer (AXFR) demonstration genuinely needs two hosts.
+* The two "Global DNS" resolvers were reduced to one (`resolver`). This is the one pure
+  simplification with no technical constraint behind it - the PDF's own redundancy here is
+  a nice-to-have, not something any level's flag depends on. If your quota comfortably
+  allows an 11th/12th VM, restoring a second `resolver-2` (identical role, config, a second
+  `net_mappings` entry) is a safe, independent addition - it does not require touching
+  anything else in this repository.
+
+If your quota is tight enough that even seven hosts + router is a problem, the next cuts
+in order of least to most pedagogically costly would be: merge `ns-custom` into the
+`ns-edu-example` VM (second IP or second zone-set on the same IP - the latter is safe by
+the same reasoning as above, since `ns-custom`'s zone name is student-chosen and never
+collides with `edu.`/`example.com.`), then consider dropping one root server (loses the
+"two roots kept in sync" lesson entirely, so only as a last resort).
+
 ## Still worth testing before assigning
 
 As with the previous labs in this series: this has not been run against a live

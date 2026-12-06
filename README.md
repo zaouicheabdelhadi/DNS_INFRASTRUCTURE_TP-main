@@ -5,12 +5,12 @@
 Linear training for [CyberRangeCZ Platform](https://docs.platform.cyberrange.cz/), adapted from the **SEED Labs DNS Infrastructure Lab** (building a miniature but complete DNS system: root, TLD, domain nameservers, recursive resolvers, forward and reverse lookup).
 
 ## Game Levels Summary
-Ten hosts, each running plain BIND9, built from the bottom up exactly as the PDF describes:
-- configure the `example.com` domain nameserver (`ns-example`) and add a graded A record
+Seven hosts, each running plain BIND9, built from the bottom up exactly as the PDF describes:
+- configure the `example.com` domain nameserver (`ns-edu-example`) and add a graded A record
 - discover your personalized domain label and configure it from scratch (`ns-custom`, an otherwise empty nameserver)
-- register both domains with the `com`/`edu` TLD nameservers (`tld-com-a`/`tld-com-b` master+slave, `tld-edu`), and observe that TLDs are non-recursive
+- register both domains with the `com`/`edu` TLD nameservers (`tld-com-a`/`tld-com-b` master+slave, `ns-edu-example`'s `edu.` role), and observe that TLDs are non-recursive
 - register both TLDs (and the reverse zone) with the root nameservers (`root-a`/`root-b`), kept in sync by hand
-- confirm end-to-end resolution through a recursive resolver (`resolver-1`/`resolver-2`), then break and restore its root hints to see `SERVFAIL`
+- confirm end-to-end resolution through a recursive resolver (`resolver`), then break and restore its root hints to see `SERVFAIL`
 - configure the client's `/etc/resolv.conf` and resolve without an explicit `@ip`
 - build the reverse-lookup delegation chain and resolve an IP back to a hostname with `dig -x`
 
@@ -23,15 +23,15 @@ Scored **20/20 points**, hint penalties between **0.5 and 1 point** per hint. Se
 |root-b|10.10.0.3|Root nameserver (master, kept manually in sync with root-a)|
 |tld-com-a|10.10.0.4|`com.` TLD nameserver (master) + `in-addr.arpa.` delegation point|
 |tld-com-b|10.10.0.5|`com.` TLD nameserver (slave of tld-com-a)|
-|tld-edu|10.10.0.6|`edu.` TLD nameserver (master)|
-|ns-example|10.10.0.7|`example.com.` nameserver + `9.10.10.in-addr.arpa.` reverse zone|
-|ns-custom|10.10.0.8|Empty nameserver, student builds `<label>.edu` here|
-|resolver-1|10.10.0.9|Recursive resolver ("Global DNS")|
-|resolver-2|10.10.0.10|Recursive resolver ("Global DNS")|
-|client|10.10.0.11|User machine, resolver deliberately unconfigured|
+|ns-edu-example|10.10.0.6|`edu.` TLD master + `example.com.` nameserver + `9.10.10.in-addr.arpa.` reverse zone (merged onto one VM - see note below)|
+|ns-custom|10.10.0.7|Empty nameserver, student builds `<label>.edu` here|
+|resolver|10.10.0.8|Recursive resolver ("Global DNS")|
+|client|10.10.0.9|User machine, resolver deliberately unconfigured|
 |router|10.10.0.1|Connects the single `dns-lan` network to the WAN|
 
-All ten hosts and the router sit on one routed LAN (`10.10.0.0/24`), unlike the original SEED Internet Emulator topology (a full multi-AS/BGP simulation) - DNS zone configuration and delegation work identically either way, and a single LAN is far simpler to deploy and debug on a cloud backend. See `INSTRUCTOR_NOTES.md` for the full reasoning.
+All seven hosts and the router sit on one routed LAN (`10.10.0.0/24`), unlike the original SEED Internet Emulator topology (a full multi-AS/BGP simulation) - DNS zone configuration and delegation work identically either way, and a single LAN is far simpler to deploy and debug on a cloud backend. See `INSTRUCTOR_NOTES.md` for the full reasoning.
+
+**Why only seven hosts, not the original ten.** An earlier version of this lab used ten separate nameserver VMs (one per role, as the PDF's container-per-role design suggests) plus the router - 11 VMs in total, on top of whatever the platform's own management VM needs. On a real deployment this hit an OpenStack quota/capacity limit partway through (several instances went to `ERROR` while others succeeded). `ns-edu-example` now hosts both the `edu.` TLD and the `example.com.` domain (+ its reverse zone), and there is a single `resolver` instead of two - see `INSTRUCTOR_NOTES.md` section 7 for exactly why this is safe to do without changing what the lab teaches.
 
 ## Before you deploy this sandbox
 

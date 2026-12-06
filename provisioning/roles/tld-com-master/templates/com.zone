@@ -15,4 +15,4 @@ ns2.com.    A       10.10.0.5
 ; here.
 ;
 ; example.com.            NS   ns1.example.com.
-; ns1.example.com.        A    10.10.0.7
+; ns1.example.com.        A    10.10.0.6

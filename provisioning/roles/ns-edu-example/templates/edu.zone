@@ -8,8 +8,8 @@ ns1.edu.    A       10.10.0.6
 ; ---------------------------------------------------------------------
 ; Student TODO ("Configure the TLD servers"): register YOUR personalized
 ; domain's nameserver below. Its label is specific to this sandbox - go
-; read it on ns-custom (10.10.0.8) first (see the "Find your personalized
+; read it on ns-custom (10.10.0.7) first (see the "Find your personalized
 ; domain" task) before filling this in.
 ;
 ; <your-label>.edu.            NS   ns1.<your-label>.edu.
-; ns1.<your-label>.edu.        A    10.10.0.8
+; ns1.<your-label>.edu.        A    10.10.0.7

@@ -3,7 +3,7 @@
 # Attack Lab's variables.yml. Allowed `type` values on this platform are
 # `username`, `password`, `port` and `text`.
 #
-# Consumed by: roles/ns-example (example_flag_octet),
+# Consumed by: roles/ns-edu-example (example_flag_octet),
 # roles/ns-custom (custom_domain_label, custom_flag_octet).
 # Nothing here is given to the student directly in training.json text -
 # each value is only ever discoverable by reading a file on the relevant

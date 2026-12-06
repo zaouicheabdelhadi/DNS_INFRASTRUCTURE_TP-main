@@ -1,6 +1,0 @@
-zone "edu." {
-    type master;
-    notify yes;
-    allow-transfer { any; };
-    file "/etc/bind/zones/edu";
-};

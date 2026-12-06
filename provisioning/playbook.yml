@@ -7,11 +7,9 @@
     - root-b
     - tld-com-a
     - tld-com-b
-    - tld-edu
-    - ns-example
+    - ns-edu-example
     - ns-custom
-    - resolver-1
-    - resolver-2
+    - resolver
     - client
   become: yes
   roles:
@@ -42,17 +40,11 @@
   roles:
     - tld-com-slave
 
-- name: Configure the edu TLD nameserver
-  hosts: tld-edu
+- name: Configure the merged edu TLD + example.com + reverse-zone nameserver
+  hosts: ns-edu-example
   become: true
   roles:
-    - tld-edu
-
-- name: Configure the example.com nameserver (also hosts the reverse zone)
-  hosts: ns-example
-  become: true
-  roles:
-    - ns-example
+    - ns-edu-example
 
 - name: Configure the empty nameserver for the student's own domain
   hosts: ns-custom
@@ -60,10 +52,8 @@
   roles:
     - ns-custom
 
-- name: Configure the two recursive local DNS resolvers
-  hosts:
-    - resolver-1
-    - resolver-2
+- name: Configure the recursive local DNS resolver
+  hosts: resolver
   become: true
   roles:
     - resolver
@@ -81,11 +71,9 @@
     - root-b
     - tld-com-a
     - tld-com-b
-    - tld-edu
-    - ns-example
+    - ns-edu-example
     - ns-custom
-    - resolver-1
-    - resolver-2
+    - resolver
     - client
   become: yes
   vars:

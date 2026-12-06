@@ -31,13 +31,13 @@ hosts:
       mgmt_user: debian
     flavor: m1.medium
 
-  - name: tld-edu
-    base_box:
-      image: debian-12-x86_64
-      mgmt_user: debian
-    flavor: m1.medium
-
-  - name: ns-example
+  # Hosts both the edu. TLD and the example.com. domain (+ its reverse
+  # zone). Merged onto one VM to cut the instance count for OpenStack
+  # quota reasons - see INSTRUCTOR_NOTES.md section 7. This is safe
+  # because BIND picks which zone answers a query by the queried name,
+  # never by which local IP received it, so this one VM still answers
+  # correctly and independently for both roles.
+  - name: ns-edu-example
     base_box:
       image: debian-12-x86_64
       mgmt_user: debian
@@ -49,13 +49,10 @@ hosts:
       mgmt_user: debian
     flavor: m1.medium
 
-  - name: resolver-1
-    base_box:
-      image: debian-12-x86_64
-      mgmt_user: debian
-    flavor: m1.medium
-
-  - name: resolver-2
+  # A single recursive resolver (the original SEED Labs PDF's "Global
+  # DNS" is duplicated for redundancy, which is not essential to the
+  # lesson) - see INSTRUCTOR_NOTES.md section 7.
+  - name: resolver
     base_box:
       image: debian-12-x86_64
       mgmt_user: debian
@@ -107,29 +104,21 @@ net_mappings:
     network: dns-lan
     ip: 10.10.0.5
 
-  - host: tld-edu
+  - host: ns-edu-example
     network: dns-lan
     ip: 10.10.0.6
 
-  - host: ns-example
+  - host: ns-custom
     network: dns-lan
     ip: 10.10.0.7
 
-  - host: ns-custom
+  - host: resolver
     network: dns-lan
     ip: 10.10.0.8
 
-  - host: resolver-1
-    network: dns-lan
-    ip: 10.10.0.9
-
-  - host: resolver-2
-    network: dns-lan
-    ip: 10.10.0.10
-
   - host: client
     network: dns-lan
-    ip: 10.10.0.11
+    ip: 10.10.0.9
 
 router_mappings:
   - router: router

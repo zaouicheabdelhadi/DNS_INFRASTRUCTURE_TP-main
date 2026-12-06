@@ -3,7 +3,7 @@ $ORIGIN example.com.
 @ SOA ns1.example.com. admin.example.com. 2026120600 900 900 1800 60
 
 @                   NS      ns1.example.com.
-ns1.example.com.    A       10.10.0.7
+ns1.example.com.    A       10.10.0.6
 
 ; ---------------------------------------------------------------------
 ; Student TODO ("Configure the Domain Nameserver", example.com part):

@@ -1,0 +1,29 @@
+// This one host plays two roles from the original PDF (the edu. TLD
+// nameserver, and the example.com. domain nameserver + its reverse
+// zone), merged onto a single VM to reduce the OpenStack instance count.
+// BIND answers each query purely by matching the queried name against
+// its most specific loaded zone, never by which address received the
+// query, so the three zones below behave exactly as if they were on
+// three separate machines.
+
+zone "edu." {
+    type master;
+    notify yes;
+    allow-transfer { any; };
+    file "/etc/bind/zones/edu";
+};
+
+zone "example.com" {
+    type master;
+    allow-update { any; };
+    allow-transfer { any; };
+    file "/etc/bind/zones/example.com.";
+};
+
+zone "9.10.10.in-addr.arpa" {
+    type master;
+    notify yes;
+    allow-transfer { any; };
+    allow-update { any; };
+    file "/etc/bind/zones/9.10.10.in-addr.arpa.";
+};
